@@ -8,7 +8,7 @@ modelo = joblib.load('modelo.pkl')
 vectorizer = joblib.load('vectorizer.pkl')
 
 # Texto para teste
-texto = ["A empresa pode cancelar unilateralmente o contrato",
+frases = ["A empresa pode cancelar unilateralmente o contrato",
 
     "O fornecedor pode transferir a posição contratual sem consentimento prévio do cliente",
     
@@ -23,15 +23,15 @@ texto = ["A empresa pode cancelar unilateralmente o contrato",
     "O contrato permite atualização periódica dos preços, com aviso prévio de 15 dias",
 
     "O pagamento deverá ser efetuado até ao dia 10"]
-for textos in texto:
+for frase in frases:
 
     # Transforma texto em números
-    texto_vetorizado = vectorizer.transform([textos])
+    frase_vetorizada = vectorizer.transform([frase])
 
     # Faz previsão
-    resultado = modelo.predict(texto_vetorizado)
+    resultado = modelo.predict(frase_vetorizada)
 
     print()
     # Mostra resultado
-    print('frase: ', textos)
+    print('frase: ', frase)
     print('classificacao: ', resultado[0])
