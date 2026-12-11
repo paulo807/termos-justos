@@ -27,6 +27,9 @@ print(df.columns)
 # Mostra as classes existentes
 print(df['classe'].value_counts())
 
+# Mostrar distribuição percentual
+print(df['classe'].value_counts(normalize=True) * 100)
+
 print(type(X))
 
 # Divide os dados em treino e teste
