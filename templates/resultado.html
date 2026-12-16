@@ -67,6 +67,137 @@ function toggleTexto(botao) {
         <p>Nenhuma cláusula abusiva encontrada.</p>
     {% endif %}
 
+<!-- SECÇÃO DE MACHINE LEARNING -->
+<section class="resultado-ml">
+
+    <h2>🤖 Análise por Inteligência Artificial</h2>
+    <!-- Verifica se o Flask enviou resultados -->
+    {% if resultado_ml %}
+
+    <!-- Percorre cada cláusula classificada pela IA -->
+    {% for item in resultado_ml %}
+
+        <div class="clausula-ml">
+
+            <!-- Mostra o texto da cláusula -->
+            <p>{{ item.texto }}</p>
+
+            <!-- Mostra a classificação atribuída -->
+            <strong>Classificação: {{ item.nivel }}</strong>
+
+        </div>
+    {%endfor %}
+
+    {% else %}
+        <p>Nenhuma classificação disponível.</p>
+    {% endif %}
+
+</section>
+
+    <!-- RESULTADOS DA ANÁLISE COMBINADA -->
+<section class="analise-combinada">
+
+    <h2>⚖️ Análise Combinada</h2>
+
+    <!-- Verifica se existem resultados -->
+    {% if resultado_combinado %}
+
+        <!-- Percorre cada cláusula analisada -->
+        {% for item in resultado_combinado %}
+
+            <div class="resultado-clausula">
+
+                <!-- Texto da cláusula -->
+                <p><strong>Cláusula:</strong> {{ item.texto }}</p>
+
+                <!-- Classificação das regras tradicionais -->
+                <p>
+                    <strong>Regras:</strong>
+                    {{ item.nivel_regras }}
+                </p>
+
+                <!-- Classificação do Machine Learning -->
+                <p>
+                    <strong>Inteligência Artificial:</strong>
+                    {{ item.nivel_ml }}
+                </p>
+
+                <!-- Estado da comparação -->
+                <p>
+                    <strong>Estado:</strong>
+                    {{ item.estado }}
+                </p>
+
+                <!-- Avaliação final provisória -->
+                <p>
+                    <strong>Avaliação:</strong>
+                    {{ item.classificacao_final }}
+                </p>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p>Nenhuma análise combinada disponível.</p>
+
+    {% endif %}
+
+</section>
+
+<!-- RESULTADOS DA ANÁLISE COMBINADA -->
+<section class="analise-combinada">
+
+    <h2>⚖️ Análise Combinada</h2>
+
+    <!-- Verifica se existem resultados -->
+    {% if resultado_combinado %}
+
+        <!-- Percorre cada cláusula analisada -->
+        {% for item in resultado_combinado %}
+
+            <div class="resultado-clausula">
+
+                <!-- Texto da cláusula -->
+                <p><strong>Cláusula:</strong> {{ item.texto }}</p>
+
+                <!-- Classificação das regras tradicionais -->
+                <p>
+                    <strong>Regras:</strong>
+                    {{ item.nivel_regras }}
+                </p>
+
+                <!-- Classificação do Machine Learning -->
+                <p>
+                    <strong>Inteligência Artificial:</strong>
+                    {{ item.nivel_ml }}
+                </p>
+
+                <!-- Estado da comparação -->
+                <p>
+                    <strong>Estado:</strong>
+                    {{ item.estado }}
+                </p>
+
+                <!-- Avaliação final provisória -->
+                <p>
+                    <strong>Avaliação:</strong>
+                    {{ item.classificacao_final }}
+                </p>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p>Nenhuma análise combinada disponível.</p>
+
+    {% endif %}
+
+</section>
+
     <h3>Gráfico de Cláusulas Abusivas</h3>
 <canvas id="graficoAbusivas" width="400" height="400"></canvas>
 

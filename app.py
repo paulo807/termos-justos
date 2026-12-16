@@ -4,6 +4,7 @@ import PyPDF2
 from config import *
 from utils import *
 from database import *
+from analysis_ml import analisar_ml, analisar_combinado
 
 
 app = Flask(__name__, template_folder="templates", static_folder="static")
@@ -75,12 +76,35 @@ def analisar():
     ultimo_texto_destacado, ultimo_abusivas, ultimo_resumo = texto_destacado, abusivas, resumo
 
     salvar_analise(texto, idioma, abusivas, resumo)
+
+    # -------------------
+    # MACHINE LEARNING
+    # -------------------
+
+    # Envia o contrato para o motor de IA
+    resultado_ml = analisar_ml(texto)
+
+    # Executa a análise combinada sobre o contrato.
+    # Cada cláusula será avaliada pelas regras e pelo ML.
+    resultado_combinado = analisar_combinado(
+        texto,
+        gravidade,
+        equivalencias
+    )
+
+    # Mostra os resultados no terminal do PyCharm.
+    print('analise combinada: ')
+    for item in resultado_combinado:
+        print(item)
+    
     return render_template("resultado.html",
                            idioma=idioma,
                            texto_destacado=texto_destacado,
                            abusivas=abusivas,
                            resumo=resumo,
                            graves=graves,
+                           resultado_ml=resultado_ml,
+                           resultado_combinado=resultado_combinado,
                            moderadas=moderadas)
 
 @app.route('/historico')
