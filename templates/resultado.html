@@ -147,57 +147,59 @@ function toggleTexto(botao) {
 </section>
 
 <!-- RESULTADOS DA ANÁLISE COMBINADA -->
+<!-- RESULTADO UNIFICADO DA ANÁLISE -->
 <section class="analise-combinada">
 
-    <h2>⚖️ Análise Combinada</h2>
+    <h2>⚖️ Resultado da Análise Automática</h2>
 
-    <!-- Verifica se existem resultados -->
+    <!-- Verifica se existem resultados da análise combinada -->
     {% if resultado_combinado %}
 
         <!-- Percorre cada cláusula analisada -->
         {% for item in resultado_combinado %}
 
-            <div class="resultado-clausula">
+            <!--
+                Mostra na lista principal apenas as cláusulas
+                que não receberam uma classificação normal.
+            -->
+            {% if item.classificacao_final != "normal" %}
 
-                <!-- Texto da cláusula -->
-                <p><strong>Cláusula:</strong> {{ item.texto }}</p>
+                <div class="resultado-clausula">
 
-                <!-- Classificação das regras tradicionais -->
-                <p>
-                    <strong>Regras:</strong>
-                    {{ item.nivel_regras }}
-                </p>
+                    <!-- Apresenta o texto original da cláusula -->
+                    <p>
+                        <strong>Cláusula identificada:</strong>
+                        {{ item.texto }}
+                    </p>
 
-                <!-- Classificação do Machine Learning -->
-                <p>
-                    <strong>Inteligência Artificial:</strong>
-                    {{ item.nivel_ml }}
-                </p>
+                    <!-- Apresenta uma única avaliação -->
+                    <p>
+                        <strong>Avaliação:</strong>
+                        {{ item.classificacao_final }}
+                    </p>
 
-                <!-- Estado da comparação -->
-                <p>
-                    <strong>Estado:</strong>
-                    {{ item.estado }}
-                </p>
+                    <!--
+                        A fundamentação jurídica será integrada
+                        quando tivermos referências legais validadas.
+                    -->
+                    <p>
+                        <strong>Fundamentação jurídica:</strong>
+                        Ainda não disponível.
+                    </p>
 
-                <!-- Avaliação final provisória -->
-                <p>
-                    <strong>Avaliação:</strong>
-                    {{ item.classificacao_final }}
-                </p>
+                </div>
 
-            </div>
+            {% endif %}
 
         {% endfor %}
 
     {% else %}
 
-        <p>Nenhuma análise combinada disponível.</p>
+        <p>Nenhuma análise disponível.</p>
 
     {% endif %}
 
 </section>
-
     <h3>Gráfico de Cláusulas Abusivas</h3>
 <canvas id="graficoAbusivas" width="400" height="400"></canvas>
 
