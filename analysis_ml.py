@@ -39,33 +39,43 @@ def comparar_classificacoes(nivel_regras, nivel_ml):
 
 def definir_classificacao_final(comparacao):
     """
-    Prepara uma avaliação provisória a partir
-    da comparação entre regras e Machine Learning.
+    Define uma única avaliação provisória para a cláusula.
+
+    As classificações originais continuam guardadas
+    para permitir testes e melhorias futuras.
     """
 
-    # Recupera os resultados da comparação.
+    # Obtém os resultados das duas análises.
     nivel_regras = comparacao["nivel_regras"]
     nivel_ml = comparacao["nivel_ml"]
     estado = comparacao["estado"]
 
-    # Quando os sistemas concordam,
-    # podemos apresentar a classificação partilhada.
+    # CASO 1:
+    # Os dois sistemas concordam.
     if estado == "concordância":
-        classificacao = nivel_ml
+        return nivel_ml
 
-    # Quando as regras não encontram correspondência,
-    # apresentamos a previsão do ML separadamente.
-    elif estado == "sem correspondência":
-        classificacao = "previsão: " + nivel_ml
+    # CASO 2:
+    # As regras não encontraram nenhuma correspondência.
+    # Neste caso, utilizamos a previsão do ML.
+    if estado == "sem correspondência":
+        return nivel_ml
 
-    # Quando existe divergência,
-    # não escolhemos automaticamente uma classificação.
-    else:
-        classificacao = "revisão necessária"
+    # CASO 3:
+    # Os sistemas discordam.
+    # Preservamos a suspeita identificada pelas regras,
+    # mas indicamos que necessita de validação.
+    if estado == "divergência":
 
-    # Devolve o resultado provisório.
-    return classificacao
+        if nivel_regras == "grave":
+            return "grave (revisão recomendada)"
 
+        if nivel_regras == "moderada":
+            return "moderada (revisão recomendada)"
+
+    # Caso algum resultado não corresponda
+    # aos estados previstos.
+    return "avaliação inconclusiva"
 def analisar_combinado(texto, gravidade, equivalencias):
     """
         Compara as regras tradicionais com o Machine Learning,

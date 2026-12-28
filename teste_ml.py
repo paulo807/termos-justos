@@ -28,25 +28,25 @@ O trabalhador receberá salário mensal.
 A empresa poderá partilhar dados pessoais com terceiros.
 
 """
-
+'''
 resultado = analisar_combinado(texto, gravidade_pt, equivalencias_pt)
 
 for item in resultado:
     print("\nCláusula:", item["texto"])
 
-    print("Regras tradicionais:", item["nivel_regras"])
+    #print("Regras tradicionais:", item["nivel_regras"])
 
-    print("Machine Learning:", item["nivel_ml"])
+    #print("Machine Learning:", item["nivel_ml"])
 
-    print("Concordam?", item["concordam"])
+    #print("Concordam?", item["concordam"])
 
-    print("Estado:", item["estado"])
+    #print("Estado:", item["estado"])
 
     # Mostra a avaliação final provisória.
     print(
         "Classificação final:",
         item["classificacao_final"]
-    )
+    )'''
 '''
 from analysis_ml import definir_classificacao_final
 
@@ -62,4 +62,42 @@ comparacao = {
 resultado = definir_classificacao_final(comparacao)
 
 print("Classificação final:", resultado)
+'''
+
+from utils import destacar_texto
+from config import gravidade_pt, equivalencias_pt
+
+# Texto que anteriormente gerava uma duplicação.
+texto = """
+O contrato tem caráter irrevogável.
+O trabalhador receberá salário mensal.
+A empresa poderá partilhar dados pessoais com terceiros.
+"""
+
+# Executa a análise tradicional.
+texto_destacado, abusivas = destacar_texto(
+    texto,
+    gravidade_pt,
+    equivalencias_pt
+)
+
+# Mostra os resultados.
+for item in abusivas:
+    print(item)
+
+# Conta as cláusulas identificadas.
+print("Total:", len(abusivas))
+'''
+
+from utils import encontrar_equivalencia
+
+frase = "decisão definitiva"
+
+texto_1 = "A decisão definitiva será comunicada."
+texto_2 = "A decisão será definitiva."
+texto_3 = "A data definitiva será comunicada."
+
+print("Teste 1:", bool(encontrar_equivalencia(texto_1, frase)))
+print("Teste 2:", bool(encontrar_equivalencia(texto_2, frase)))
+print("Teste 3:", bool(encontrar_equivalencia(texto_3, frase)))
 '''
