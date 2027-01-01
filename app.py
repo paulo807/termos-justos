@@ -1,6 +1,6 @@
 from flask import Flask, render_template, request, Response
 from werkzeug.utils import secure_filename
-import PyPDF2
+from pypdf import PdfReader
 from config import *
 from utils import *
 from database import *
@@ -38,7 +38,7 @@ def analisar():
                 texto = ficheiro.read().decode("utf-8")
             # Se for PDF (vamos implementar depois)
             elif filename.lower().endswith(".pdf"):
-                reader = PyPDF2.PdfReader(ficheiro.stream)
+                reader = PdfReader(ficheiro.stream)
                 texto = ""
                 for page in reader.pages:
                     texto += page.extract_text() + '\n'
@@ -75,7 +75,7 @@ def analisar():
     global ultimo_texto_destacado, ultimo_abusivas, ultimo_resumo
     ultimo_texto_destacado, ultimo_abusivas, ultimo_resumo = texto_destacado, abusivas, resumo
 
-    salvar_analise(texto, idioma, abusivas, resumo)
+
 
     # -------------------
     # MACHINE LEARNING
@@ -92,6 +92,84 @@ def analisar():
         equivalencias
     )
 
+    # Conta as cláusulas graves identificadas pela análise combinada.
+    graves_combinadas = sum(
+        1 for item in resultado_combinado
+        if item["classificacao_final"].startswith("grave")
+    )
+
+    # Conta as cláusulas moderadas identificadas pela análise combinada.
+    moderadas_combinadas = sum(
+        1 for item in resultado_combinado
+        if item["classificacao_final"].startswith("moderada")
+    )
+
+    # Calcula o total de cláusulas suspeitas.
+    total_combinadas = graves_combinadas + moderadas_combinadas
+
+    # Mostra os resultados no terminal para verificar.
+    print("Graves combinadas:", graves_combinadas)
+    print("Moderadas combinadas:", moderadas_combinadas)
+    print("Total combinado:", total_combinadas)
+
+    # Cria o resumo utilizando os resultados combinados.
+    resumo_combinado = (
+        f"Foram identificadas {total_combinadas} cláusulas suspeitas: "
+        f"{graves_combinadas} graves e "
+        f"{moderadas_combinadas} moderadas."
+    )
+
+    # Lista que guardará as cláusulas suspeitas
+    # num formato compatível com a base de dados.
+    abusivas_combinadas = []
+
+    # Percorre os resultados da análise combinada.
+    for item in resultado_combinado:
+
+        # Obtém a avaliação final.
+        classificacao = item["classificacao_final"]
+
+        # Verifica se a cláusula foi classificada como grave.
+        if classificacao.startswith("grave"):
+            nivel = "grave"
+
+        # Verifica se foi classificada como moderada.
+        elif classificacao.startswith("moderada"):
+            nivel = "moderado"
+
+        # Ignora classificações normais ou inconclusivas
+        # nesta lista de cláusulas suspeitas.
+        else:
+            continue
+
+        # Guarda a cláusula no formato utilizado pelo sistema.
+        abusivas_combinadas.append({
+            "clausula": item["texto"],
+            "nivel": nivel
+        })
+
+        # Mostra as cláusulas que serão utilizadas no histórico.
+        print("Cláusulas combinadas para guardar:")
+
+        for item in abusivas_combinadas:
+            print(item)
+
+    # Guarda no histórico os resultados da análise combinada.
+    salvar_analise(
+        texto,
+        idioma,
+        abusivas_combinadas,
+        resumo_combinado
+    )
+
+    # Atualiza os dados utilizados pelas exportações.
+    # A lista de cláusulas e o resumo passam a representar
+    # a análise combinada.
+
+    ultimo_abusivas = abusivas_combinadas
+
+    ultimo_resumo = resumo_combinado
+
     # Mostra os resultados no terminal do PyCharm.
     print('analise combinada: ')
     for item in resultado_combinado:
@@ -105,7 +183,11 @@ def analisar():
                            graves=graves,
                            resultado_ml=resultado_ml,
                            resultado_combinado=resultado_combinado,
-                           moderadas=moderadas)
+                           moderadas=moderadas,
+                           graves_combinadas=graves_combinadas,
+                           moderadas_combinadas=moderadas_combinadas,
+                           resumo_combinado=resumo_combinado,
+                           )
 
 @app.route('/historico')
 def historico():

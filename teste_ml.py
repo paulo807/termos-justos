@@ -63,7 +63,7 @@ resultado = definir_classificacao_final(comparacao)
 
 print("Classificação final:", resultado)
 '''
-
+'''
 from utils import destacar_texto
 from config import gravidade_pt, equivalencias_pt
 
@@ -86,7 +86,7 @@ for item in abusivas:
     print(item)
 
 # Conta as cláusulas identificadas.
-print("Total:", len(abusivas))
+print("Total:", len(abusivas))'''
 '''
 
 from utils import encontrar_equivalencia
@@ -101,3 +101,64 @@ print("Teste 1:", bool(encontrar_equivalencia(texto_1, frase)))
 print("Teste 2:", bool(encontrar_equivalencia(texto_2, frase)))
 print("Teste 3:", bool(encontrar_equivalencia(texto_3, frase)))
 '''
+
+
+# Importa o vectorizador e a função de classificação.
+from ml import vectorizer, classificar_texto
+
+
+# Frases utilizadas para investigar o comportamento do modelo.
+frases = [
+    "O contrato tem caráter irrevogável",
+    "O trabalhador receberá salário mensal",
+    "A empresa poderá partilhar dados pessoais com terceiros"
+]
+
+
+# Percorre cada frase.
+for frase in frases:
+
+    # Transforma a frase em números.
+    vetor = vectorizer.transform([frase])
+
+    # Conta quantas características do vocabulário
+    # foram ativadas pela frase.
+    caracteristicas = vetor.nnz
+
+    # Obtém a classificação produzida pelo modelo.
+    classificacao = classificar_texto(frase)
+
+    # Apresenta o diagnóstico.
+    print("\nFrase:", frase)
+    print("Características reconhecidas:", caracteristicas)
+    print("Classificação:", classificacao)
+
+
+# Obtém os nomes das características aprendidas.
+nomes_caracteristicas = vectorizer.get_feature_names_out()
+
+# Frases que queremos investigar.
+frases = [
+    "O contrato tem caráter irrevogável",
+    "O trabalhador receberá salário mensal",
+    "A empresa poderá partilhar dados pessoais com terceiros"
+]
+
+# Percorre cada frase.
+for frase in frases:
+
+    # Transforma a frase numa representação numérica.
+    vetor = vectorizer.transform([frase])
+
+    # Obtém as posições das características ativadas.
+    indices = vetor.nonzero()[1]
+
+    # Recupera os nomes das características reconhecidas.
+    palavras_reconhecidas = nomes_caracteristicas[indices]
+
+    print("\nFrase:", frase)
+
+    print("Características reconhecidas:")
+
+    for palavra in palavras_reconhecidas:
+        print("-", palavra)

@@ -1,7 +1,7 @@
 Flask
 fpdf
 langdetect
-PyPDF2
+pypdf
 python-docx
 werkzeug
 pytest
